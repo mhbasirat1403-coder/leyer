@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section 04 — Formula, Number Checks &amp; Live Lever Simulator</title>
+  <style>
+    /* =========================================================================
+       100% OFFLINE STUDIO DESIGN SYSTEM (WINDOWS 10 CHROME & FIREFOX READY)
+       No external fonts, CDNs, or network dependencies.
+       Scientific Color Code:
+         #059669 / #15b8a5 (Emerald/Teal) = Fulcrum (Δ)
+         #e11d48 / #fd521c (Crimson/Coral)= Load (FR) & Load Arm (dR)
+         #2563eb / #567afb (Royal Blue)   = Effort (FE) & Effort Arm (dE)
+         #d97706 / #f59e0b (Amber)        = Golden Rule & Key Quotes
+       ========================================================================= */
+    :root {
+      --bg-page: #edf2f7;
+      --bg-stage: #ffffff;
+      --bg-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --border: rgba(15, 23, 42, 0.09);
+
+      --fulcrum: #059669;
+      --fulcrum-bg: #ecfdf5;
+      --fulcrum-bd: #a7f3d0;
+
+      --load: #e11d48;
+      --load-bg: #fff1f2;
+      --load-bd: #fecdd3;
+
+      --effort: #2563eb;
+      --effort-bg: #eff6ff;
+      --effort-bd: #bfdbfe;
+
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-stage: 0 22px 55px -15px rgba(15, 23, 42, 0.12), 0 6px 18px -6px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 6px 20px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 65% 55% at 8% 0%, rgba(5, 150, 105, 0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 92% 8%, rgba(37, 99, 235, 0.11) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 50% 100%, rgba(225, 29, 72, 0.06) 0%, transparent 65%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+    }
+
+    /* =========================================================================
+       APP SHELL (LAPTOP-OPTIMIZED 16:9 RESPONSIVE WORKSPACE)
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      min-height: min(720px, calc(100vh - 28px));
+      background: var(--bg-stage);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-stage);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    :fullscreen .app-shell,
+    :-webkit-full-screen .app-shell,
+    :-moz-full-screen .app-shell {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    /* Slide Pill Navigation */
+    .slide-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .tab-btn.sim-tab {
+      color: #059669;
+    }
+
+    .tab-btn.sim-tab.active {
+      background: linear-gradient(135deg, #059669, #2563eb);
+      color: #ffffff;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.05);
+      background: linear-gradient(135deg, #059669, #0d9488);
+    }
+
+    .btn-blue {
+      background: var(--effort);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-blue:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-cue.on {
+      background: var(--effort-bg);
+      color: var(--effort);
+      border-color: var(--effort-bd);
+    }
+
+    /* Progress Track */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, #059669 0%, #0ea5e9 55%, #2563eb 100%);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       MAIN STAGE AREA
+       ========================================================================= */
+    .stage {
+      flex: 1;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+      background-size: 22px 22px;
+      overflow-y: auto;
+    }
+
+    .slide-panel {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography Helpers */
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      width: fit-content;
+    }
+
+    .kicker-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+    .kicker-green { background: var(--fulcrum-bg); color: var(--fulcrum); border: 1px solid var(--fulcrum-bd); }
+    .kicker-red   { background: var(--load-bg); color: var(--load); border: 1px solid var(--load-bd); }
+    .kicker-blue  { background: var(--effort-bg); color: var(--effort); border: 1px solid var(--effort-bd); }
+
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+      padding-bottom: 12px;
+    }
+
+    .slide-h1 {
+      margin: 6px 0 0 0;
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .slide-num-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-light);
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    /* Reusable Card & Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-top-green { border-top: 4px solid var(--fulcrum); }
+    .card-top-red   { border-top: 4px solid var(--load); }
+    .card-top-blue  { border-top: 4px solid var(--effort); }
+    .card-top-amber { border-top: 4px solid #f59e0b; }
+
+    .card-left-green { border-left: 4px solid var(--fulcrum); }
+    .card-left-red   { border-left: 4px solid var(--load); }
+    .card-left-blue  { border-left: 4px solid var(--effort); }
+    .card-left-amber { border-left: 4px solid #f59e0b; }
+
+    .quote-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      color: #78350f;
+      font-size: 14.5px;
+      font-weight: 600;
+      font-style: italic;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       SLIDE 29: SECTION 04 HERO DIVIDER
+       ========================================================================= */
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      padding: 16px 8px;
+    }
+
+    .hero-num {
+      font-size: clamp(72px, 9vw, 118px);
+      font-weight: 900;
+      line-height: 0.9;
+      background: linear-gradient(135deg, #f59e0b, #e11d48);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4.2vw, 52px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 8px 0 14px 0;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      font-size: 19px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin: 0 0 22px 0;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink-muted);
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* =========================================================================
+       SLIDE 30: FORMULA & INTERACTIVE SYMBOL EXPLORER
+       ========================================================================= */
+    .formula-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.28);
+    }
+
+    .formula-words {
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .formula-math {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 22px;
+      border-radius: var(--radius-pill);
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 900;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .sym-pill {
+      cursor: pointer;
+      padding: 3px 10px;
+      border-radius: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sym-pill:hover {
+      transform: scale(1.08);
+    }
+
+    .sym-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sym-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sym-card:hover, .sym-card.highlighted {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.15);
+    }
+
+    .sym-card.load-sym.highlighted { border-color: var(--load); background: var(--load-bg); }
+    .sym-card.effort-sym.highlighted { border-color: var(--effort); background: var(--effort-bg); }
+
+    .why-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .why-list strong { color: var(--ink); }
+
+    .turning-eq-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: var(--fulcrum-bg);
+      border: 1px solid var(--fulcrum-bd);
+      color: #065f46;
+      font-weight: 800;
+      font-size: 14px;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* =========================================================================
+       INTERACTIVE MINI-WIDGETS INSIDE SLIDES (31, 32, 34, 35)
+       ========================================================================= */
+    .math-box {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .math-blue  { background: var(--effort-bg); border: 1px solid var(--effort-bd); color: #1e40af; }
+    .math-green { background: var(--fulcrum-bg); border: 1px solid var(--fulcrum-bd); color: #065f46; }
+    .math-red   { background: var(--load-bg); border: 1px solid var(--load-bd); color: #9f1239; }
+    .math-amber { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: #92400e; }
+
+    .unit-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .unit-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .interactive-strip {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .golden-card {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .golden-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    .golden-card.selected-rule {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), var(--shadow-card);
+    }
+
+    /* Movement Comparison Bar */
+    .move-bar-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .move-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Custom Range Sliders (Cross-browser Chrome + Firefox) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       SLIDE 36 / LIVE INTERACTIVE PHYSICS SIMULATOR LAYOUT
+       ========================================================================= */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .sim-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sim-right {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    .preset-btn.active-type {
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 335px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.03);
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #simCanvas.can-grab { cursor: grab; }
+    #simCanvas.is-grabbing { cursor: grabbing; }
+
+    .canvas-overlay-tl {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .canvas-overlay-tr {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      pointer-events: none;
+    }
+
+    .canvas-overlay-bl {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      pointer-events: none;
+    }
+
+    .status-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .sim-controls-strip {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .torque-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      margin: 6px 0;
+    }
+
+    .dark-calc-card {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.35);
+    }
+
+    .metric-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .metric-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       SPEAKER CUE BAR & FOOTER BAR
+       ========================================================================= */
+    .cue-drawer {
+      display: none;
+      background: #eff6ff;
+      border-top: 1px solid #bfdbfe;
+      border-left: 5px solid #2563eb;
+      padding: 10px 22px;
+      font-size: 13px;
+      color: #1e293b;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cue-drawer.open {
+      display: flex;
+    }
+
+    .footerbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .kbd-hint {
+      font-size: 11px;
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS FOR LAPTOPS & SMALLER SCREENS
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .sim-grid { grid-template-columns: 1fr; }
+      .hero-wrap { grid-template-columns: 1fr; }
+      .stage { padding: 18px 20px; }
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .sym-grid { grid-template-columns: 1fr; }
+      body { padding: 6px; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="appShell" class="app-shell">
+
+    <!-- =======================================================================
+         TOP NAVIGATION BAR
+         ======================================================================= -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">▲</div>
+        <div>
+          <div class="brand-title">Section 04: Formula &amp; Number Checks</div>
+          <div class="brand-sub">English Class 9.1 • Group 2 • Row 8 (Hossein Hozouri)</div>
+        </div>
+      </div>
+
+      <!-- Direct Jump Tabs (Slides 29–35 + Live Simulator) -->
+      <nav class="slide-tabs" aria-label="Section 04 Navigation">
+        <button class="tab-btn active" onclick="goSlide(0)">29 • Intro</button>
+        <button class="tab-btn" onclick="goSlide(1)">30 • Formula</button>
+        <button class="tab-btn" onclick="goSlide(2)">31 • Seesaw</button>
+        <button class="tab-btn" onclick="goSlide(3)">32 • Golden Rule</button>
+        <button class="tab-btn" onclick="goSlide(4)">33 • Type 1</button>
+        <button class="tab-btn" onclick="goSlide(5)">34 • Type 2</button>
+        <button class="tab-btn" onclick="goSlide(6)">35 • Type 3</button>
+        <button class="tab-btn sim-tab" onclick="goSlide(7)">⚡ Live Simulator</button>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="btnCueToggle" class="btn btn-cue" onclick="toggleCue()" title="Show/Hide English Speaker Cue (S)">
+          💬 Script
+        </button>
+        <button id="btnSound" class="btn" onclick="toggleSound()" title="Toggle Sound FX">
+          🔊
+        </button>
+        <button class="btn btn-dark" onclick="toggleFullscreen()" title="Fullscreen (F)">
+          ⛶ Fullscreen
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- =======================================================================
+         MAIN STAGE (8 INTERACTIVE PANELS: SLIDES 29–35 + FULL LAB SIMULATOR)
+         ======================================================================= -->
+    <main class="stage">
+
+      <!-- =====================================================================
+           SLIDE 29: SECTION 04 DIVIDER
+           ===================================================================== -->
+      <section id="panel-0" class="slide-panel active">
+        <div class="hero-wrap">
+          <div>
+            <span class="slide-kicker kicker-amber">Section 04 • Slide 29</span>
+            <div class="hero-num">04</div>
+            <h1 class="hero-title">Formula &amp;<br />Number Checks</h1>
+            <p class="hero-sub">Why we multiply, the golden rule, and real math examples</p>
+            <div class="hero-chips">
+              <span class="chip">d<sub>R</sub> × F<sub>R</sub> = d<sub>E</sub> × F<sub>E</sub></span>
+              <span class="chip">Turning Effect (Torque)</span>
+              <span class="chip">6 Real Number Checks</span>
+              <span class="chip">Live Interactive Physics Lab</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-dark" style="padding:11px 20px; font-size:13.5px;" onclick="goSlide(1)">
+                Start Slide 30 →
+              </button>
+              <button class="btn btn-accent" style="padding:11px 20px; font-size:13.5px;" onclick="goSlide(7)">
+                ⚡ Open Live Simulator
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <svg viewBox="0 0 460 220" width="100%" style="max-width:430px; display:block; margin:0 auto;">
+              <!-- Ground -->
+              <line x1="25" y1="175" x2="435" y2="175" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <!-- Fulcrum -->
+              <polygon points="180,126 152,175 208,175" fill="#059669"/>
+              <text x="180" y="196" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">FULCRUM</text>
+              <!-- Beam -->
+              <rect x="40" y="114" width="380" height="12" rx="6" fill="#0f172a"/>
+              <!-- Load -->
+              <rect x="65" y="64" width="54" height="50" rx="8" fill="#e11d48"/>
+              <text x="92" y="94" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">300 N</text>
+              <text x="92" y="54" text-anchor="middle" fill="#be123c" font-size="11.5" font-weight="800">LOAD (FR)</text>
+              <!-- Effort Arrow -->
+              <line x1="390" y1="44" x2="390" y2="98" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+              <polygon points="390,111 378,92 402,92" fill="#2563eb"/>
+              <text x="390" y="34" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">EFFORT = 100 N</text>
+              <!-- Arms -->
+              <line x1="92" y1="150" x2="176" y2="150" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <text x="134" y="143" text-anchor="middle" fill="#be123c" font-size="11" font-weight="800">dR = 1 m</text>
+              <line x1="184" y1="150" x2="390" y2="150" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <text x="287" y="143" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="800">dE = 3 m</text>
+            </svg>
+            <div style="margin-top:14px; font-weight:800; font-size:14px; color:#0f172a;">
+              300 N × 1 m = 100 N × 3 m = 300 N·m
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;">
+              Equal turning effects keep every lever in perfect balance
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 30: THE LEVER FORMULA & WHY WE MULTIPLY
+           ===================================================================== -->
+      <section id="panel-1" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-blue">Lever Balance Rule • Page 2 of PDF</span>
+            <h1 class="slide-h1">The Lever Formula &amp; Why We Multiply</h1>
+          </div>
+          <span class="slide-num-badge">Slide 30</span>
+        </div>
+
+        <!-- Formula Banner (Click any symbol to highlight its definition!) -->
+        <div class="formula-hero">
+          <div class="formula-words">Load arm × Load = Effort arm × Effort</div>
+          <div class="formula-math">
+            <span class="sym-pill" style="background:rgba(225,29,72,0.28); color:#fda4af;" onclick="highlightSymbol('dR')">d<sub>R</sub></span>
+            <span>×</span>
+            <span class="sym-pill" style="background:rgba(225,29,72,0.28); color:#fda4af;" onclick="highlightSymbol('FR')">F<sub>R</sub></span>
+            <span>=</span>
+            <span class="sym-pill" style="background:rgba(37,99,235,0.34); color:#93c5fd;" onclick="highlightSymbol('dE')">d<sub>E</sub></span>
+            <span>×</span>
+            <span class="sym-pill" style="background:rgba(37,99,235,0.34); color:#93c5fd;" onclick="highlightSymbol('FE')">F<sub>E</sub></span>
+          </div>
+        </div>
+
+        <!-- 4 Interactive Symbol Cards -->
+        <div class="sym-grid">
+          <div id="sym-FR" class="sym-card load-sym" onclick="highlightSymbol('FR')">
+            <div style="font-size:20px; font-weight:900; color:var(--load);">F<sub>R</sub></div>
+            <div style="font-size:13px; font-weight:700; color:var(--ink); margin-top:3px;">load force (resistance)</div>
+          </div>
+          <div id="sym-dR" class="sym-card load-sym" onclick="highlightSymbol('dR')">
+            <div style="font-size:20px; font-weight:900; color:var(--load);">d<sub>R</sub></div>
+            <div style="font-size:13px; font-weight:700; color:var(--ink); margin-top:3px;">load arm</div>
+          </div>
+          <div id="sym-FE" class="sym-card effort-sym" onclick="highlightSymbol('FE')">
+            <div style="font-size:20px; font-weight:900; color:var(--effort);">F<sub>E</sub></div>
+            <div style="font-size:13px; font-weight:700; color:var(--ink); margin-top:3px;">effort force (your force)</div>
+          </div>
+          <div id="sym-dE" class="sym-card effort-sym" onclick="highlightSymbol('dE')">
+            <div style="font-size:20px; font-weight:900; color:var(--effort);">d<sub>E</sub></div>
+            <div style="font-size:13px; font-weight:700; color:var(--ink); margin-top:3px;">effort arm</div>
+          </div>
+        </div>
+
+        <!-- Why do we multiply? + Mini Interactive Turning Effect Demo -->
+        <div class="grid-2">
+          <div class="card card-left-green">
+            <h3 style="margin:0 0 10px 0; font-size:16px; color:#065f46;">Why do we multiply?</h3>
+            <ul class="why-list">
+              <li>The turning effect of a force depends on two things: <strong>(1) How big the force is</strong>, and <strong>(2) How far it is from the fulcrum</strong>.</li>
+              <li>A small force far from the fulcrum can have the same turning effect as a big force close to the fulcrum.</li>
+              <li>For balance, the turning effect on the load side must equal the turning effect on the effort side.</li>
+            </ul>
+            <div class="turning-eq-pill">turning effect = force × distance from fulcrum</div>
+          </div>
+
+          <div class="card card-left-blue" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="margin:0 0 6px 0; font-size:16px; color:#1e40af;">Interactive Turning Effect Check</h3>
+              <p style="margin:0; font-size:13px; color:var(--ink-muted);">Move the effort farther from the fulcrum and watch the force drop while the turning effect stays equal (<strong>120 N·m</strong>):</p>
+            </div>
+            <div class="slider-block">
+              <div class="slider-label">
+                <span style="color:var(--effort);">Distance from Fulcrum (d<sub>E</sub>)</span>
+                <span id="s30DistLbl" style="color:var(--ink);">3.0 m</span>
+              </div>
+              <input type="range" id="s30DistSlider" min="1" max="4" step="0.5" value="3" oninput="updateSlide30Demo()" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
+              <div style="padding:10px; border-radius:12px; background:var(--load-bg); border:1px solid var(--load-bd);">
+                <div style="font-size:11px; font-weight:800; color:var(--load);">LOAD SIDE</div>
+                <div style="font-size:15px; font-weight:900; margin-top:2px;">120 N × 1 m = 120</div>
+              </div>
+              <div style="padding:10px; border-radius:12px; background:var(--effort-bg); border:1px solid var(--effort-bd);">
+                <div style="font-size:11px; font-weight:800; color:var(--effort);">EFFORT SIDE</div>
+                <div id="s30EffOut" style="font-size:15px; font-weight:900; margin-top:2px;">40 N × 3.0 m = 120</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 31: SIMPLE SEESAW EXAMPLE & UNITS
+           ===================================================================== -->
+      <section id="panel-2" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-green">Worked Example • Page 2 of PDF</span>
+            <h1 class="slide-h1">Simple Seesaw Example &amp; Units</h1>
+          </div>
+          <span class="slide-num-badge">Slide 31</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Column 1: Seesaw Example -->
+          <div class="card card-top-blue" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="margin:0 0 10px 0; font-size:18px; color:#1e40af;">Simple Seesaw Example</h3>
+              <p style="margin:0 0 10px 0; font-size:15px; line-height:1.6; color:var(--ink-muted);">
+                A load of <strong style="color:var(--load);">300 N</strong> is <strong style="color:var(--load);">1 m</strong> from the fulcrum. You sit <strong style="color:var(--effort);">3 m</strong> from the fulcrum.
+              </p>
+              <div class="math-box math-blue">300 × 1 = F<sub>E</sub> × 3 &nbsp;&nbsp;→&nbsp;&nbsp; F<sub>E</sub> = 100 N</div>
+              <p style="margin:8px 0 0 0; font-size:14.5px; font-weight:600; color:var(--ink); line-height:1.5;">
+                So you need only <strong style="color:var(--effort);">100 N</strong> to balance <strong style="color:var(--load);">300 N</strong>, because your effort arm is <strong>3 times bigger</strong>!
+              </p>
+            </div>
+            <button class="btn btn-blue" style="width:fit-content;" onclick="launchPresetInSim('seesaw300')">
+              ▶ Test This Seesaw in Live Simulator
+            </button>
+          </div>
+
+          <!-- Column 2: Measurement Units -->
+          <div class="card card-top-green" style="display:flex; flex-direction:column; gap:12px;">
+            <h3 style="margin:0; font-size:18px; color:#065f46;">Units Used in Lever Math</h3>
+            <div class="unit-item">
+              <div class="unit-badge" style="background:var(--load);">N</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">N = Newton</div>
+                <div style="font-size:13px; color:var(--ink-muted);">A unit of force (used for Load F<sub>R</sub> and Effort F<sub>E</sub>)</div>
+              </div>
+            </div>
+            <div class="unit-item">
+              <div class="unit-badge" style="background:var(--effort);">m</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">m = meter</div>
+                <div style="font-size:13px; color:var(--ink-muted);">Distance unit for larger tools (seesaw, crowbar, wheelbarrow)</div>
+              </div>
+            </div>
+            <div class="unit-item">
+              <div class="unit-badge" style="background:var(--fulcrum);">cm</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">cm = centimeter</div>
+                <div style="font-size:13px; color:var(--ink-muted);">Distance unit for small tools &amp; movements (tweezers)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Mini Seesaw Slider -->
+        <div class="interactive-strip">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:13.5px; font-weight:800; color:var(--ink);">
+              Interactive Seesaw Seat: Move your seat distance (d<sub>E</sub>) from 1 m to 3 m
+            </div>
+            <div id="s31Result" style="font-size:13.5px; font-weight:800; color:var(--effort);">
+              Seat at 3.0 m → Required Effort F<sub>E</sub> = 100.0 N (3× easier!)
+            </div>
+          </div>
+          <input type="range" id="s31Slider" min="1" max="3" step="0.5" value="3" oninput="updateSlide31Seesaw()" />
+          <svg id="s31Svg" viewBox="0 0 600 92" width="100%" style="max-height:92px;"></svg>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 32: THE GOLDEN RULE
+           ===================================================================== -->
+      <section id="panel-3" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-amber">Mechanical Advantage • Pages 6 &amp; 7 of PDF</span>
+            <h1 class="slide-h1">The Golden Rule</h1>
+          </div>
+          <span class="slide-num-badge">Slide 32</span>
+        </div>
+
+        <div class="formula-hero" style="padding:16px 24px;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#fde68a; margin-bottom:6px;">
+            Rearranged Lever Formula
+          </div>
+          <div class="formula-math">F<sub>E</sub> = F<sub>R</sub> × (d<sub>R</sub> / d<sub>E</sub>)</div>
+        </div>
+
+        <!-- 3 Clickable Golden Rule Cards -->
+        <div class="grid-3">
+          <div id="rule-0" class="card card-top-green golden-card selected-rule" onclick="selectGoldenRule(0)">
+            <div style="font-size:22px; font-weight:900; color:var(--fulcrum);">If d<sub>E</sub> &gt; d<sub>R</sub></div>
+            <div style="font-size:16px; font-weight:800; color:var(--ink); margin:4px 0 8px 0;">then F<sub>E</sub> &lt; F<sub>R</sub></div>
+            <p style="margin:0; font-size:14px; color:var(--ink-muted); line-height:1.55;">
+              → <strong>Force-friendly:</strong> less effort, but your hand must move more.
+            </p>
+          </div>
+
+          <div id="rule-1" class="card card-top-blue golden-card" onclick="selectGoldenRule(1)">
+            <div style="font-size:22px; font-weight:900; color:var(--effort);">If d<sub>E</sub> &lt; d<sub>R</sub></div>
+            <div style="font-size:16px; font-weight:800; color:var(--ink); margin:4px 0 8px 0;">then F<sub>E</sub> &gt; F<sub>R</sub></div>
+            <p style="margin:0; font-size:14px; color:var(--ink-muted); line-height:1.55;">
+              → <strong>Needs more effort</strong>, but the load moves more and faster.
+            </p>
+          </div>
+
+          <div id="rule-2" class="card card-top-amber golden-card" onclick="selectGoldenRule(2)">
+            <div style="font-size:22px; font-weight:900; color:var(--amber);">If d<sub>E</sub> = d<sub>R</sub></div>
+            <div style="font-size:16px; font-weight:800; color:var(--ink); margin:4px 0 8px 0;">then F<sub>E</sub> = F<sub>R</sub></div>
+            <p style="margin:0; font-size:14px; color:var(--ink-muted); line-height:1.55;">
+              → <strong>Same force</strong>; only the direction changes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Visual Proof for the Selected Rule -->
+        <div class="interactive-strip">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="goldenVisualTitle" style="font-size:13.5px; font-weight:800; color:var(--fulcrum);">
+              Visualizing: dE &gt; dR → Less Effort, Longer Hand Movement
+            </span>
+            <span style="font-size:12px; color:var(--ink-light); font-weight:600;">Click any card above to compare!</span>
+          </div>
+          <svg id="goldenSvg" viewBox="0 0 640 88" width="100%" style="max-height:88px;"></svg>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 33: CHECKING WITH NUMBERS — TYPE 1 (3 CASES)
+           ===================================================================== -->
+      <section id="panel-4" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-green">Number Checks • Pages 8, 9 &amp; 15 of PDF</span>
+            <h1 class="slide-h1">Checking with Numbers — Type 1 (3 Cases)</h1>
+          </div>
+          <span class="slide-num-badge">Slide 33</span>
+        </div>
+
+        <div class="grid-3">
+          <!-- Case 1a -->
+          <div class="card card-top-green" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--fulcrum);">Case 1a • Crowbar (d<sub>E</sub> &gt; d<sub>R</sub>)</div>
+              <div style="font-size:13.5px; color:var(--ink-muted); margin-top:8px; line-height:1.6;">
+                <strong>F<sub>R</sub> = 500 N</strong><br />
+                <strong>d<sub>R</sub> = 0.2 m</strong> &nbsp;|&nbsp; <strong>d<sub>E</sub> = 1.2 m</strong>
+              </div>
+              <div class="math-box math-green" style="font-size:14px;">F<sub>E</sub> = 500 × 0.2 / 1.2 ≈ 83.3 N</div>
+              <p style="margin:0; font-size:13.5px; font-weight:600; color:var(--ink);">
+                Only ~83 N moves 500 N. <strong>Less force!</strong>
+              </p>
+            </div>
+            <button class="btn btn-accent" style="width:100%; justify-content:center;" onclick="launchPresetInSim('crowbar')">
+              ▶ Test Case 1a in Simulator
+            </button>
+          </div>
+
+          <!-- Case 1b -->
+          <div class="card card-top-blue" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--effort);">Case 1b • Hand Close to Fulcrum (d<sub>E</sub> &lt; d<sub>R</sub>)</div>
+              <div style="font-size:13.5px; color:var(--ink-muted); margin-top:8px; line-height:1.6;">
+                <strong>F<sub>R</sub> = 50 N</strong><br />
+                <strong>d<sub>R</sub> = 1.2 m</strong> &nbsp;|&nbsp; <strong>d<sub>E</sub> = 0.2 m</strong>
+              </div>
+              <div class="math-box math-blue" style="font-size:14px;">F<sub>E</sub> = 50 × 1.2 / 0.2 = 300 N</div>
+              <p style="margin:0; font-size:13.5px; font-weight:600; color:var(--ink);">
+                More effort needed, but <strong>the load moves more.</strong>
+              </p>
+            </div>
+            <button class="btn btn-blue" style="width:100%; justify-content:center;" onclick="launchPresetInSim('speed1b')">
+              ▶ Test Case 1b in Simulator
+            </button>
+          </div>
+
+          <!-- Case 1c -->
+          <div class="card card-top-amber" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--amber);">Case 1c • Balanced Seesaw (d<sub>E</sub> = d<sub>R</sub>)</div>
+              <div style="font-size:13.5px; color:var(--ink-muted); margin-top:8px; line-height:1.6;">
+                <strong>F<sub>R</sub> = 200 N</strong><br />
+                <strong>d<sub>R</sub> = 1 m</strong> &nbsp;|&nbsp; <strong>d<sub>E</sub> = 1 m</strong>
+              </div>
+              <div class="math-box math-amber" style="font-size:14px;">F<sub>E</sub> = 200 × 1 / 1 = 200 N</div>
+              <p style="margin:0; font-size:13.5px; font-weight:600; color:var(--ink);">
+                Same force. <strong>Only direction changes.</strong>
+              </p>
+            </div>
+            <button class="btn btn-dark" style="width:100%; justify-content:center;" onclick="launchPresetInSim('equal1c')">
+              ▶ Test Case 1c in Simulator
+            </button>
+          </div>
+        </div>
+
+        <div class="quote-banner">
+          "Type 1 is tricky! If my arm is longer, it is easy. If my arm is shorter, it is hard. If my arm is equal, it is just a balance."
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 34: CHECKING WITH NUMBERS — TYPE 2 (WHEELBARROW)
+           ===================================================================== -->
+      <section id="panel-5" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-red">Number Checks • Pages 9 &amp; 16 of PDF</span>
+            <h1 class="slide-h1">Checking with Numbers — Type 2 (Wheelbarrow)</h1>
+          </div>
+          <span class="slide-num-badge">Slide 34</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Column 1: Force Calculation -->
+          <div class="card card-top-red" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <span class="slide-kicker kicker-red" style="margin-bottom:8px;">Always dE &gt; dR</span>
+              <h3 style="margin:0 0 8px 0; font-size:18px;">Force Calculation</h3>
+              <p style="margin:0; font-size:14.5px; color:var(--ink-muted); line-height:1.65;">
+                Load <strong>F<sub>R</sub> = 600 N</strong> &nbsp;|&nbsp; Load arm <strong>d<sub>R</sub> = 0.5 m</strong> &nbsp;|&nbsp; Effort arm <strong>d<sub>E</sub> = 1.5 m</strong>
+              </p>
+              <div class="math-box math-red">F<sub>E</sub> = 600 × 0.5 / 1.5 = 200 N</div>
+              <p style="margin:6px 0 0 0; font-size:15px; font-weight:700; color:var(--ink);">
+                You need only <strong style="color:var(--effort);">200 N</strong> to lift <strong style="color:var(--load);">600 N</strong>! Less effort.
+              </p>
+            </div>
+            <button class="btn btn-accent" style="width:fit-content;" onclick="launchPresetInSim('wheelbarrow')">
+              ▶ Test Wheelbarrow in Live Simulator
+            </button>
+          </div>
+
+          <!-- Column 2: Movement Check & Quote -->
+          <div class="card card-top-green" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <h3 style="margin:0 0 8px 0; font-size:18px; color:#065f46;">Movement Check (Trade-off)</h3>
+              <p style="margin:0 0 12px 0; font-size:14.5px; color:var(--ink-muted); line-height:1.6;">
+                If your hand moves <strong style="color:var(--effort);">30 cm up</strong>, the load moves only about <strong style="color:var(--load);">10 cm up</strong>. (Less force, but less movement.)
+              </p>
+
+              <!-- Interactive Lift Slider -->
+              <div class="interactive-strip" style="padding:12px 14px;">
+                <div class="slider-label">
+                  <span style="color:var(--effort);">Lift the Handles (0 to 30 cm):</span>
+                  <span id="wbHandLbl">30 cm</span>
+                </div>
+                <input type="range" id="wbSlider" min="0" max="30" step="1" value="30" oninput="updateWheelbarrowBars()" />
+                <div style="font-size:12px; font-weight:700; color:var(--effort);">
+                  Hand Movement: <span id="wbHandOut">30.0 cm</span>
+                  <div class="move-bar-track"><div id="wbHandBar" class="move-bar-fill" style="width:100%; background:var(--effort);"></div></div>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--load);">
+                  Load Movement (1/3 distance): <span id="wbLoadOut">10.0 cm</span>
+                  <div class="move-bar-track"><div id="wbLoadBar" class="move-bar-fill" style="width:33.3%; background:var(--load);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-banner">
+          "The load is in the middle. My arm is always longer. So it is always easier to lift."
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 35: CHECKING WITH NUMBERS — TYPE 3 (TWEEZERS)
+           ===================================================================== -->
+      <section id="panel-6" class="slide-panel">
+        <div class="slide-header">
+          <div>
+            <span class="slide-kicker kicker-blue">Number Checks • Pages 10 &amp; 16 of PDF</span>
+            <h1 class="slide-h1">Checking with Numbers — Type 3 (Tweezers)</h1>
+          </div>
+          <span class="slide-num-badge">Slide 35</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Column 1: Force Calculation -->
+          <div class="card card-top-blue" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <span class="slide-kicker kicker-blue" style="margin-bottom:8px;">Always dE &lt; dR</span>
+              <h3 style="margin:0 0 8px 0; font-size:18px;">Force Calculation</h3>
+              <p style="margin:0; font-size:14.5px; color:var(--ink-muted); line-height:1.65;">
+                Load <strong>F<sub>R</sub> = 10 N</strong> &nbsp;|&nbsp; Load arm <strong>d<sub>R</sub> = 6 cm</strong> &nbsp;|&nbsp; Effort arm <strong>d<sub>E</sub> = 2 cm</strong>
+              </p>
+              <div class="math-box math-blue">F<sub>E</sub> = 10 × 6 / 2 = 30 N</div>
+              <p style="margin:6px 0 0 0; font-size:15px; font-weight:700; color:var(--ink);">
+                You need <strong style="color:var(--effort);">30 N</strong> to hold <strong style="color:var(--load);">10 N</strong>. More effort.
+              </p>
+            </div>
+            <button class="btn btn-blue" style="width:fit-content;" onclick="launchPresetInSim('tweezers')">
+              ▶ Test Tweezers in Live Simulator
+            </button>
+          </div>
+
+          <!-- Column 2: Movement Check -->
+          <div class="card card-top-amber" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <h3 style="margin:0 0 8px 0; font-size:18px; color:var(--amber);">Movement Check (Speed Gain!)</h3>
+              <p style="margin:0 0 12px 0; font-size:14.5px; color:var(--ink-muted); line-height:1.6;">
+                If your fingers move <strong style="color:var(--effort);">2 cm</strong>, the tips move about <strong style="color:var(--load);">6 cm</strong>! (More movement and speed.)
+              </p>
+
+              <!-- Interactive Pinch Slider -->
+              <div class="interactive-strip" style="padding:12px 14px;">
+                <div class="slider-label">
+                  <span style="color:var(--effort);">Move Fingers (0 to 2 cm):</span>
+                  <span id="twFingerLbl">2.0 cm</span>
+                </div>
+                <input type="range" id="twSlider" min="0" max="2" step="0.1" value="2" oninput="updateTweezersBars()" />
+                <div style="font-size:12px; font-weight:700; color:var(--effort);">
+                  Finger Movement: <span id="twFingerOut">2.0 cm</span>
+                  <div class="move-bar-track"><div id="twFingerBar" class="move-bar-fill" style="width:33.3%; background:var(--effort);"></div></div>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--load);">
+                  Tips Movement (3× farther &amp; faster!): <span id="twTipsOut">6.0 cm</span>
+                  <div class="move-bar-track"><div id="twTipsBar" class="move-bar-fill" style="width:100%; background:var(--load);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-banner">
+          "My effort is in the middle. My arm is always shorter. So I must push harder, but the load moves more."
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           PANEL 7: FULL LIVE INTERACTIVE PHYSICS SIMULATOR (ALL 6 PDF PRESETS)
+           ===================================================================== -->
+      <section id="panel-7" class="slide-panel">
+        <div class="sim-grid">
+
+          <!-- LEFT: TYPE BUTTONS + PRESETS + CANVAS + MOTION BAR -->
+          <div class="sim-left">
+            <!-- Row 1: Type Selector + Mode Switch -->
+            <div class="preset-row">
+              <div class="pill-group">
+                <button id="simType1" class="preset-btn active-type" style="background:#059669;" onclick="setSimType(1)">Type 1</button>
+                <button id="simType2" class="preset-btn" onclick="setSimType(2)">Type 2</button>
+                <button id="simType3" class="preset-btn" onclick="setSimType(3)">Type 3</button>
+                <span style="width:1px; height:18px; background:#cbd5e1; margin:0 3px;"></span>
+                <button id="simModeAuto" class="preset-btn active-type" style="background:#0f172a;" onclick="setSimMode('auto')">⚖ Auto-Balance</button>
+                <button id="simModeDyn" class="preset-btn" onclick="setSimMode('dynamic')">⚡ Dynamic Test</button>
+              </div>
+              <div class="pill-group">
+                <button id="lyrRuler" class="preset-btn active-type" style="background:#059669;" onclick="toggleSimLayer('ruler')">📏 Ruler</button>
+                <button id="lyrVec" class="preset-btn active-type" style="background:#2563eb;" onclick="toggleSimLayer('vectors')">↗ Vectors</button>
+                <button id="lyrArc" class="preset-btn active-type" style="background:#d97706;" onclick="toggleSimLayer('arcs')">↕ Travel</button>
+              </div>
+            </div>
+
+            <!-- Row 2: All 6 Exact PDF Presets -->
+            <div class="pill-group">
+              <span style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; margin-right:3px;">PDF Presets:</span>
+              <button class="preset-btn" onclick="applySimPreset('seesaw300')">Seesaw 300N</button>
+              <button class="preset-btn" onclick="applySimPreset('crowbar')">Crowbar (1a)</button>
+              <button class="preset-btn" onclick="applySimPreset('speed1b')">Short Arm (1b)</button>
+              <button class="preset-btn" onclick="applySimPreset('equal1c')">Equal (1c)</button>
+              <button class="preset-btn" onclick="applySimPreset('wheelbarrow')">Wheelbarrow (2)</button>
+              <button class="preset-btn" onclick="applySimPreset('tweezers')">Tweezers (3)</button>
+            </div>
+
+            <!-- Interactive Physics Canvas -->
+            <div id="simCanvasBox" class="canvas-box">
+              <canvas id="simCanvas"></canvas>
+              <div class="canvas-overlay-tl">
+                <span id="simOrderPill" class="status-pill" style="background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0;">
+                  Type 1: Load — Fulcrum — Effort
+                </span>
+                <span class="status-pill" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">
+                  ✋ Drag Load or Effort on the beam!
+                </span>
+              </div>
+              <div class="canvas-overlay-tr">
+                <span id="simVerdictPill" class="status-pill" style="background:#059669; color:#ffffff;">
+                  Force Helper (6.0× MA)
+                </span>
+              </div>
+              <div class="canvas-overlay-bl">
+                <span id="simDynBadge" class="status-pill hidden">Balanced!</span>
+              </div>
+            </div>
+
+            <!-- Bottom Motion Controls -->
+            <div class="sim-controls-strip">
+              <div class="pill-group">
+                <button id="btnSimPlay" class="btn btn-accent" onclick="toggleSimAnim()">▶ Animate</button>
+                <button id="btnSimBalance" class="btn btn-blue hidden" onclick="snapSimBalance()">⚖ Balance Now</button>
+                <button class="btn" onclick="resetSimMotion()">Reset</button>
+              </div>
+              <div id="simTiltWrap" style="display:flex; align-items:center; gap:8px; flex:1; min-width:130px; max-width:210px;">
+                <span style="font-size:11.5px; font-weight:700; color:#64748b; white-space:nowrap;">Tilt:</span>
+                <input type="range" id="simTiltSlider" min="-18" max="18" step="0.5" value="0" oninput="onSimManualTilt(this.value)" />
+              </div>
+              <div style="font-size:12px; font-weight:700; display:flex; gap:10px;">
+                <span style="color:var(--effort);">Hand: <strong id="simHandMove">30 cm</strong></span>
+                <span style="color:#cbd5e1;">|</span>
+                <span style="color:var(--load);">Load: <strong id="simLoadMove">5 cm</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: SLIDERS + TORQUE GAUGE + FORMULA + GOLDEN INSIGHT -->
+          <div class="sim-right">
+            <!-- Parameters Card -->
+            <div class="card" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
+                <strong style="font-size:13.5px;">Live Parameters</strong>
+                <button id="btnSimUnit" class="preset-btn" onclick="toggleSimUnit()">Unit: m</button>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span style="color:var(--load);">■ Load Force (F<sub>R</sub>)</span>
+                  <span id="simLblFR">500 N</span>
+                </div>
+                <input type="range" id="simSliderFR" min="10" max="800" step="10" value="500" oninput="onSimSlider()" />
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span style="color:var(--load);">--- Load Arm (d<sub>R</sub>)</span>
+                  <span id="simLblDR">0.2 m</span>
+                </div>
+                <input type="range" id="simSliderDR" min="0.2" max="3.0" step="0.1" value="0.2" oninput="onSimSlider()" />
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span style="color:var(--effort);">--- Effort Arm (d<sub>E</sub>)</span>
+                  <span id="simLblDE">1.2 m</span>
+                </div>
+                <input type="range" id="simSliderDE" min="0.2" max="3.0" step="0.1" value="1.2" oninput="onSimSlider()" />
+              </div>
+
+              <div id="simUserFEWrap" class="slider-block hidden" style="padding-top:6px; border-top:1px solid #f1f5f9;">
+                <div class="slider-label">
+                  <span style="color:var(--effort);">↓ Your Applied Effort (F<sub>E</sub>)</span>
+                  <span id="simLblUserFE">85 N</span>
+                </div>
+                <input type="range" id="simSliderUserFE" min="0" max="800" step="5" value="85" oninput="onSimUserFE()" />
+              </div>
+            </div>
+
+            <!-- Torque Tug-of-War & MA -->
+            <div class="card" style="padding:12px 14px;">
+              <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800;">
+                <span style="color:var(--load);">Load Torque: <span id="simTorqueR">100 N·m</span></span>
+                <span style="color:var(--effort);">Effort Torque: <span id="simTorqueE">100 N·m</span></span>
+              </div>
+              <div class="torque-bar">
+                <div id="simBarR" style="width:50%; background:var(--load); transition:width 0.15s;"></div>
+                <div id="simBarE" style="width:50%; background:var(--effort); transition:width 0.15s;"></div>
+              </div>
+              <div class="metric-pair">
+                <div class="metric-chip">
+                  <span style="color:#64748b;">Mech. Adv:</span>
+                  <span id="simLblMA" style="color:var(--fulcrum);">6.0×</span>
+                </div>
+                <div class="metric-chip">
+                  <span style="color:#64748b;">Fulcrum Load:</span>
+                  <span id="simLblFulc">583 N</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Formula Calculation -->
+            <div class="dark-calc-card">
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:#fde68a; text-transform:uppercase;">
+                <span>Live Formula</span>
+                <span style="color:#cbd5e1;">dR × FR = dE × FE</span>
+              </div>
+              <div id="simEqLine" style="font-family:Consolas, monospace; font-size:12.5px; color:#cbd5e1; margin:6px 0;">
+                FE = (500 × 0.2) / 1.2
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid rgba(255,255,255,0.14); padding-top:8px;">
+                <span id="simFETitle" style="font-size:12px; font-weight:700; color:#e2e8f0;">Required Effort (F<sub>E</sub>):</span>
+                <span id="simLblFE" style="font-size:24px; font-weight:900; color:#60a5fa;">83.3 N</span>
+              </div>
+            </div>
+
+            <!-- Golden Insight -->
+            <div style="background:var(--amber-bg); border:1px solid var(--amber-bd); border-radius:14px; padding:10px 13px; font-size:12px; line-height:1.45; color:#78350f;">
+              <strong>Golden Rule Insight:</strong> <span id="simGoldenText">Effort arm is 6.0× longer, so you use less force, but your hand moves farther.</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =======================================================================
+         COLLAPSIBLE ENGLISH SPEAKER CUE BAR (ROW 8 — HOSSEIN HOZOURI)
+         ======================================================================= -->
+    <div id="cueDrawer" class="cue-drawer">
+      <div>
+        <strong style="color:#1d4ed8; text-transform:uppercase; font-size:11px; margin-right:8px;">Speaker Cue (Row 8):</strong>
+        <span id="cueText"></span>
+      </div>
+      <button class="btn" style="padding:3px 9px;" onclick="toggleCue()">✕</button>
+    </div>
+
+    <!-- =======================================================================
+         BOTTOM NAVIGATION & COLOR LEGEND BAR
+         ======================================================================= -->
+    <footer class="footerbar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="btnPrev" class="btn" onclick="prevSlide()">← Previous</button>
+        <button id="btnNext" class="btn btn-dark" onclick="nextSlide()">Next →</button>
+        <span id="slideCounterText" style="font-size:12.5px; font-weight:800; color:var(--ink-muted); margin-left:6px;">
+          Slide 29 (1 / 8)
+        </span>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-dot" style="background:var(--fulcrum-bg); color:var(--fulcrum); border:1px solid var(--fulcrum-bd);">▲ Fulcrum</span>
+        <span class="legend-dot" style="background:var(--load-bg); color:var(--load); border:1px solid var(--load-bd);">■ Load &amp; dR</span>
+        <span class="legend-dot" style="background:var(--effort-bg); color:var(--effort); border:1px solid var(--effort-bd);">↓ Effort &amp; dE</span>
+      </div>
+
+      <div class="kbd-hint">Keys: ← / → Navigate • F Fullscreen • S Script</div>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       100% OFFLINE VANILLA JAVASCRIPT ENGINE (CROSS-BROWSER SAFE)
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. SLIDE METADATA & ENGLISH SPEAKER CUES (ROW 8 — HOSSEIN HOZOURI)
+    // -------------------------------------------------------------------------
+    const slideInfo = [
+      {
+        label: "Slide 29",
+        cue: "Hello everyone! I am Hossein, Row 8. Now let's move to Section 4: the lever formula, why we multiply, the golden rule, and real math examples."
+      },
+      {
+        label: "Slide 30",
+        cue: "The lever rule is: Load arm times Load equals Effort arm times Effort, or dR times FR equals dE times FE. Why do we multiply? Because the turning effect depends on both force size and distance from the fulcrum. For balance, both sides must be equal."
+      },
+      {
+        label: "Slide 31",
+        cue: "Let's look at a simple seesaw: a 300 Newton load is 1 meter from the fulcrum, and you sit 3 meters away. 300 times 1 equals FE times 3, so you need only 100 Newtons! Remember our units: N is Newton, m is meter, and cm is centimeter."
+      },
+      {
+        label: "Slide 32",
+        cue: "Here is the Golden Rule: FE equals FR times dR divided by dE. If dE is longer, you use less effort, but your hand moves more. If dE is shorter, you use more effort, but the load moves faster. If they are equal, only the direction changes."
+      },
+      {
+        label: "Slide 33",
+        cue: "Type 1 has three cases. In a crowbar, only 83.3 Newtons moves 500 Newtons. When your hand is close to the fulcrum, 300 Newtons moves 50 Newtons, but farther. In a balanced seesaw, 200 balances 200. Type 1 is tricky!"
+      },
+      {
+        label: "Slide 34",
+        cue: "In Type 2, like a wheelbarrow, the effort arm is always longer. Here, only 200 Newtons lifts 600 Newtons! But if your hand moves 30 centimeters up, the load moves only about 10 centimeters up."
+      },
+      {
+        label: "Slide 35",
+        cue: "In Type 3, like tweezers, the effort arm is always shorter. You need 30 Newtons to hold 10 Newtons. However, if your fingers move 2 centimeters, the tips move about 6 centimeters — much more movement and speed!"
+      },
+      {
+        label: "Live Simulator",
+        cue: "Now let's test all of these formulas live! We can drag the load or effort on the beam, try any of the 6 examples from our PDF, and even switch to Dynamic Test mode to see torque balance in real time."
+      }
+    ];
+
+    let currentIdx = 0;
+    let cueOpen = false;
+    let soundOn = true;
+    let lastBalanceChime = false;
+
+    // -------------------------------------------------------------------------
+    // 2. OFFLINE WEB AUDIO API SFX (ZERO EXTERNAL FILES)
+    // -------------------------------------------------------------------------
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+    }
+
+    function playSFX(kind) {
+      if (!soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
+
+        if (kind === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(560, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (kind === "balance") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(783.99, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        }
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. SLIDE NAVIGATION & FULLSCREEN (CROSS-BROWSER WINDOWS 10 SAFE)
+    // -------------------------------------------------------------------------
+    function goSlide(idx) {
+      if (idx < 0 || idx >= slideInfo.length) return;
+      currentIdx = idx;
+      playSFX("click");
+
+      // Toggle panels
+      for (let i = 0; i < slideInfo.length; i++) {
+        const p = document.getElementById("panel-" + i);
+        if (p) p.classList.toggle("active", i === idx);
+      }
+
+      // Toggle tab highlights
+      const tabs = document.querySelectorAll(".tab-btn");
+      tabs.forEach((btn, i) => btn.classList.toggle("active", i === idx));
+
+      // Update footer, progress bar & speaker cue
+      const pct = ((idx + 1) / slideInfo.length) * 100;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("slideCounterText").textContent =
+        slideInfo[idx].label + " (" + (idx + 1) + " / " + slideInfo.length + ")";
+      document.getElementById("cueText").textContent = slideInfo[idx].cue;
+      document.getElementById("btnPrev").disabled = idx === 0;
+      document.getElementById("btnNext").disabled = idx === slideInfo.length - 1;
+
+      if (idx === 7) {
+        setTimeout(() => {
+          resizeSimCanvas();
+          drawSimScene();
+        }, 30);
+      }
+    }
+
+    function nextSlide() { goSlide(currentIdx + 1); }
+    function prevSlide() { goSlide(currentIdx - 1); }
+
+    function toggleCue() {
+      cueOpen = !cueOpen;
+      document.getElementById("cueDrawer").classList.toggle("open", cueOpen);
+      document.getElementById("btnCueToggle").classList.toggle("on", cueOpen);
+    }
+
+    function toggleFullscreen() {
+      try {
+        const doc = document;
+        const el = document.getElementById("appShell");
+        const isFull = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement;
+        if (!isFull) {
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen();
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+          else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); nextSlide(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+      else if (e.key === "f" || e.key === "F") toggleFullscreen();
+      else if (e.key === "s" || e.key === "S") toggleCue();
+      else if (e.key >= "1" && e.key <= "8") goSlide(parseInt(e.key, 10) - 1);
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. INTERACTIVE MINI-DEMOS INSIDE SLIDES 30, 31, 32, 34, 35
+    // -------------------------------------------------------------------------
+    function highlightSymbol(sym) {
+      playSFX("click");
+      ["FR", "dR", "FE", "dE"].forEach(k => {
+        document.getElementById("sym-" + k).classList.toggle("highlighted", k === sym);
+      });
+    }
+
+    function updateSlide30Demo() {
+      const d = parseFloat(document.getElementById("s30DistSlider").value);
+      const fe = 120 / d;
+      document.getElementById("s30DistLbl").textContent = d.toFixed(1) + " m";
+      document.getElementById("s30EffOut").textContent = fe.toFixed(0) + " N × " + d.toFixed(1) + " m = 120";
+    }
+
+    function updateSlide31Seesaw() {
+      const dE = parseFloat(document.getElementById("s31Slider").value);
+      const fE = 300 / dE;
+      document.getElementById("s31Result").innerHTML =
+        "Seat at " + dE.toFixed(1) + " m → Required Effort F<sub>E</sub> = " + fE.toFixed(1) + " N (" + dE.toFixed(1) + "× easier!)";
+
+      const fulcrumX = 210;
+      const loadX = fulcrumX - 110;
+      const effX = fulcrumX + dE * 110;
+      const svg = document.getElementById("s31Svg");
+      svg.innerHTML = `
+        <line x1="30" y1="78" x2="570" y2="78" stroke="#cbd5e1" stroke-width="2.5"/>
+        <polygon points="${fulcrumX},46 ${fulcrumX - 18},78 ${fulcrumX + 18},78" fill="#059669"/>
+        <rect x="${loadX - 24}" y="38" width="${(effX - loadX) + 48}" height="9" rx="4.5" fill="#0f172a"/>
+        <rect x="${loadX - 22}" y="8" width="44" height="30" rx="6" fill="#e11d48"/>
+        <text x="${loadX}" y="27" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">300 N</text>
+        <line x1="${effX}" y1="6" x2="${effX}" y2="30" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="${effX},38 ${effX - 7},26 ${effX + 7},26" fill="#2563eb"/>
+        <text x="${effX}" y="18" dx="-44" text-anchor="end" fill="#1d4ed8" font-size="11.5" font-weight="800">${fE.toFixed(0)} N</text>
+        <line x1="${loadX}" y1="66" x2="${fulcrumX - 6}" y2="66" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="${(loadX + fulcrumX) / 2}" y="61" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="800">1 m</text>
+        <line x1="${fulcrumX + 6}" y1="66" x2="${effX}" y2="66" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="${(fulcrumX + effX) / 2}" y="61" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="800">${dE.toFixed(1)} m</text>
+      `;
+    }
+
+    function selectGoldenRule(idx) {
+      playSFX("click");
+      [0, 1, 2].forEach(i => {
+        document.getElementById("rule-" + i).classList.toggle("selected-rule", i === idx);
+      });
+
+      const title = document.getElementById("goldenVisualTitle");
+      const svg = document.getElementById("goldenSvg");
+      let fX = 210, lX = 95, eX = 530, color = "#059669", txt = "";
+
+      if (idx === 0) {
+        fX = 200; lX = 95; eX = 540; color = "#059669";
+        txt = "Visualizing: dE > dR → Force-friendly (Small Effort, Longer Hand Distance)";
+      } else if (idx === 1) {
+        fX = 435; lX = 95; eX = 540; color = "#2563eb";
+        txt = "Visualizing: dE < dR → Speed-friendly (More Effort, Faster & Larger Load Movement)";
+      } else {
+        fX = 320; lX = 110; eX = 530; color = "#b45309";
+        txt = "Visualizing: dE = dR → Equal Arms (Same Force, Only Direction Changes)";
+      }
+
+      title.style.color = color;
+      title.textContent = txt;
+      svg.innerHTML = `
+        <line x1="40" y1="76" x2="600" y2="76" stroke="#cbd5e1" stroke-width="2"/>
+        <polygon points="${fX},44 ${fX - 18},76 ${fX + 18},76" fill="#059669"/>
+        <rect x="70" y="36" width="500" height="9" rx="4.5" fill="#0f172a"/>
+        <rect x="${lX - 20}" y="8" width="40" height="28" rx="6" fill="#e11d48"/>
+        <text x="${lX}" y="26" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">FR</text>
+        <line x1="${eX}" y1="6" x2="${eX}" y2="28" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="${eX},36 ${eX - 7},24 ${eX + 7},24" fill="#2563eb"/>
+        <text x="${eX + 26}" y="24" text-anchor="start" fill="#1d4ed8" font-size="11.5" font-weight="800">FE</text>
+        <line x1="${lX}" y1="64" x2="${fX - 8}" y2="64" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3"/>
+        <text x="${(lX + fX) / 2}" y="58" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="800">Load Arm (dR)</text>
+        <line x1="${fX + 8}" y1="64" x2="${eX}" y2="64" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3"/>
+        <text x="${(fX + eX) / 2}" y="58" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="800">Effort Arm (dE)</text>
+      `;
+    }
+
+    function updateWheelbarrowBars() {
+      const h = parseFloat(document.getElementById("wbSlider").value);
+      const l = h / 3;
+      document.getElementById("wbHandLbl").textContent = h.toFixed(0) + " cm";
+      document.getElementById("wbHandOut").textContent = h.toFixed(1) + " cm";
+      document.getElementById("wbLoadOut").textContent = l.toFixed(1) + " cm";
+      document.getElementById("wbHandBar").style.width = ((h / 30) * 100) + "%";
+      document.getElementById("wbLoadBar").style.width = ((l / 30) * 100) + "%";
+    }
+
+    function updateTweezersBars() {
+      const f = parseFloat(document.getElementById("twSlider").value);
+      const t = f * 3;
+      document.getElementById("twFingerLbl").textContent = f.toFixed(1) + " cm";
+      document.getElementById("twFingerOut").textContent = f.toFixed(1) + " cm";
+      document.getElementById("twTipsOut").textContent = t.toFixed(1) + " cm";
+      document.getElementById("twFingerBar").style.width = ((f / 6) * 100) + "%";
+      document.getElementById("twTipsBar").style.width = ((t / 6) * 100) + "%";
+    }
+
+    function launchPresetInSim(name) {
+      applySimPreset(name);
+      goSlide(7);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. FULL LIVE INTERACTIVE PHYSICS SIMULATOR (CROSS-BROWSER CANVAS)
+    // -------------------------------------------------------------------------
+    let simType = 1;
+    let simMode = "auto"; // "auto" | "dynamic"
+    let simUnit = "m";    // "m" | "cm"
+    let simFR = 500;
+    let simDR = 0.2;
+    let simDE = 1.2;
+    let simUserFE = 85;
+
+    const simLayers = { ruler: true, vectors: true, arcs: true };
+    let simAnim = false;
+    let simPhase = 0;
+    let simAngleDeg = 0;
+    let simAngVel = 0;
+
+    let simGeom = { fulcrumX: 250, fulcrumY: 185, scale: 110, loadX: 160, effortX: 380 };
+    let dragTarget = null;
+    let hoverTarget = null;
+
+    const simCanvas = document.getElementById("simCanvas");
+    const sctx = simCanvas.getContext("2d");
+
+    // Cross-browser rounded rect helper (100% compatible with older Windows 10 Chrome & Firefox)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function resizeSimCanvas() {
+      const box = document.getElementById("simCanvasBox");
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      simCanvas.width = Math.floor(rect.width * dpr);
+      simCanvas.height = Math.floor(rect.height * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", () => {
+      if (currentIdx === 7) {
+        resizeSimCanvas();
+        drawSimScene();
+      }
+    });
+
+    function setSimType(t) {
+      simType = t;
+      playSFX("click");
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById("simType" + n);
+        if (n === t) {
+          b.classList.add("active-type");
+          b.style.background = n === 1 ? "#059669" : n === 2 ? "#e11d48" : "#2563eb";
+        } else {
+          b.classList.remove("active-type");
+          b.style.background = "#ffffff";
+        }
+      });
+      enforceSimRules();
+      updateSimUI();
+    }
+
+    function setSimMode(mode) {
+      simMode = mode;
+      playSFX("click");
+      simAnim = false;
+      updateSimPlayBtn();
+
+      const bA = document.getElementById("simModeAuto");
+      const bD = document.getElementById("simModeDyn");
+      if (mode === "auto") {
+        bA.classList.add("active-type"); bA.style.background = "#0f172a";
+        bD.classList.remove("active-type"); bD.style.background = "#ffffff";
+        document.getElementById("simUserFEWrap").classList.add("hidden");
+        document.getElementById("simTiltWrap").classList.remove("hidden");
+        document.getElementById("btnSimPlay").classList.remove("hidden");
+        document.getElementById("btnSimBalance").classList.add("hidden");
+        document.getElementById("simDynBadge").classList.add("hidden");
+        simAngleDeg = 0; simAngVel = 0;
+        document.getElementById("simTiltSlider").value = 0;
+      } else {
+        bD.classList.add("active-type"); bD.style.background = "#2563eb";
+        bA.classList.remove("active-type"); bA.style.background = "#ffffff";
+        document.getElementById("simUserFEWrap").classList.remove("hidden");
+        document.getElementById("simTiltWrap").classList.add("hidden");
+        document.getElementById("btnSimPlay").classList.add("hidden");
+        document.getElementById("btnSimBalance").classList.remove("hidden");
+        document.getElementById("simDynBadge").classList.remove("hidden");
+        const req = (simFR * simDR) / simDE;
+        simUserFE = Math.min(800, Math.max(0, Math.round((req * 0.75) / 5) * 5));
+        document.getElementById("simSliderUserFE").value = simUserFE;
+      }
+      updateSimUI();
+    }
+
+    function toggleSimLayer(key) {
+      simLayers[key] = !simLayers[key];
+      playSFX("click");
+      const cfg = {
+        ruler: { id: "lyrRuler", bg: "#059669" },
+        vectors: { id: "lyrVec", bg: "#2563eb" },
+        arcs: { id: "lyrArc", bg: "#d97706" }
+      }[key];
+      const b = document.getElementById(cfg.id);
+      if (simLayers[key]) {
+        b.classList.add("active-type");
+        b.style.background = cfg.bg;
+      } else {
+        b.classList.remove("active-type");
+        b.style.background = "#ffffff";
+      }
+    }
+
+    function setSimSliderBounds(unit) {
+      const sDR = document.getElementById("simSliderDR");
+      const sDE = document.getElementById("simSliderDE");
+      if (unit === "cm") {
+        sDR.min = 1; sDR.max = 12; sDR.step = 0.5;
+        sDE.min = 1; sDE.max = 12; sDE.step = 0.5;
+        document.getElementById("btnSimUnit").textContent = "Unit: cm";
+      } else {
+        sDR.min = 0.2; sDR.max = 3.0; sDR.step = 0.1;
+        sDE.min = 0.2; sDE.max = 3.0; sDE.step = 0.1;
+        document.getElementById("btnSimUnit").textContent = "Unit: m";
+      }
+    }
+
+    function toggleSimUnit() {
+      playSFX("click");
+      if (simUnit === "m") {
+        simUnit = "cm";
+        setSimSliderBounds("cm");
+        simDR = Math.min(12, Math.max(1, Math.round(simDR * 5)));
+        simDE = Math.min(12, Math.max(1, Math.round(simDE * 5)));
+      } else {
+        simUnit = "m";
+        setSimSliderBounds("m");
+        simDR = Math.min(3.0, Math.max(0.2, +(simDR / 5).toFixed(1)));
+        simDE = Math.min(3.0, Math.max(0.2, +(simDE / 5).toFixed(1)));
+      }
+      enforceSimRules();
+      updateSimUI();
+    }
+
+    function enforceSimRules() {
+      const step = simUnit === "cm" ? 1 : 0.3;
+      const minV = simUnit === "cm" ? 1 : 0.2;
+      const maxV = simUnit === "cm" ? 12 : 3.0;
+
+      if (simType === 2) {
+        if (simDE <= simDR) simDE = Math.min(maxV, +(simDR + step).toFixed(1));
+        if (simDR >= simDE) simDR = Math.max(minV, +(simDE - step).toFixed(1));
+      } else if (simType === 3) {
+        if (simDE >= simDR) simDR = Math.min(maxV, +(simDE + step).toFixed(1));
+        if (simDE >= simDR) simDE = Math.max(minV, +(simDR - step).toFixed(1));
+      }
+
+      document.getElementById("simSliderFR").value = simFR;
+      document.getElementById("simSliderDR").value = simDR;
+      document.getElementById("simSliderDE").value = simDE;
+    }
+
+    function applySimPreset(name) {
+      playSFX("click");
+      if (name === "tweezers") {
+        simUnit = "cm";
+        setSimSliderBounds("cm");
+        simType = 3; simFR = 10; simDR = 6; simDE = 2;
+      } else {
+        simUnit = "m";
+        setSimSliderBounds("m");
+        if (name === "seesaw300")   { simType = 1; simFR = 300; simDR = 1.0; simDE = 3.0; }
+        if (name === "crowbar")     { simType = 1; simFR = 500; simDR = 0.2; simDE = 1.2; }
+        if (name === "speed1b")     { simType = 1; simFR = 50;  simDR = 1.2; simDE = 0.2; }
+        if (name === "equal1c")     { simType = 1; simFR = 200; simDR = 1.0; simDE = 1.0; }
+        if (name === "wheelbarrow") { simType = 2; simFR = 600; simDR = 0.5; simDE = 1.5; }
+      }
+
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById("simType" + n);
+        if (n === simType) {
+          b.classList.add("active-type");
+          b.style.background = n === 1 ? "#059669" : n === 2 ? "#e11d48" : "#2563eb";
+        } else {
+          b.classList.remove("active-type");
+          b.style.background = "#ffffff";
+        }
+      });
+
+      if (simMode === "dynamic") {
+        const req = (simFR * simDR) / simDE;
+        simUserFE = Math.min(800, Math.round(req));
+        document.getElementById("simSliderUserFE").value = simUserFE;
+      }
+
+      enforceSimRules();
+      updateSimUI();
+    }
+
+    function onSimSlider() {
+      simFR = parseFloat(document.getElementById("simSliderFR").value);
+      simDR = parseFloat(document.getElementById("simSliderDR").value);
+      simDE = parseFloat(document.getElementById("simSliderDE").value);
+      enforceSimRules();
+      updateSimUI();
+    }
+
+    function onSimUserFE() {
+      simUserFE = parseFloat(document.getElementById("simSliderUserFE").value);
+      updateSimUI();
+    }
+
+    function snapSimBalance() {
+      const req = (simFR * simDR) / simDE;
+      simUserFE = Math.min(800, Math.max(0, +req.toFixed(1)));
+      document.getElementById("simSliderUserFE").value = Math.round(simUserFE);
+      playSFX("balance");
+      updateSimUI();
+    }
+
+    function toggleSimAnim() {
+      simAnim = !simAnim;
+      playSFX("click");
+      updateSimPlayBtn();
+    }
+
+    function updateSimPlayBtn() {
+      const b = document.getElementById("btnSimPlay");
+      b.textContent = simAnim ? "⏸ Pause" : "▶ Animate";
+    }
+
+    function onSimManualTilt(val) {
+      if (simAnim) toggleSimAnim();
+      simAngleDeg = parseFloat(val);
+    }
+
+    function resetSimMotion() {
+      simAnim = false;
+      updateSimPlayBtn();
+      simAngleDeg = 0;
+      simAngVel = 0;
+      simPhase = 0;
+      document.getElementById("simTiltSlider").value = 0;
+      if (simMode === "dynamic") snapSimBalance();
+    }
+
+    function updateSimUI() {
+      const reqFE = (simFR * simDR) / simDE;
+      const activeFE = simMode === "auto" ? reqFE : simUserFE;
+      const ma = simDE / simDR;
+      const torqueR = simFR * simDR;
+      const torqueE = activeFE * simDE;
+      const tUnit = simUnit === "cm" ? "N·cm" : "N·m";
+      const fulcForce = simType === 1 ? (simFR + activeFE) : Math.abs(simFR - activeFE);
+
+      document.getElementById("simLblFR").textContent = simFR + " N";
+      document.getElementById("simLblDR").textContent = simDR.toFixed(1) + " " + simUnit;
+      document.getElementById("simLblDE").textContent = simDE.toFixed(1) + " " + simUnit;
+      document.getElementById("simLblUserFE").textContent = simUserFE.toFixed(0) + " N";
+
+      document.getElementById("simTorqueR").textContent = torqueR.toFixed(1) + " " + tUnit;
+      document.getElementById("simTorqueE").textContent = torqueE.toFixed(1) + " " + tUnit;
+      document.getElementById("simLblMA").textContent = ma.toFixed(2) + "×";
+      document.getElementById("simLblFulc").textContent = fulcForce.toFixed(0) + " N";
+
+      const tot = torqueR + torqueE;
+      const pctR = tot > 0 ? (torqueR / tot) * 100 : 50;
+      document.getElementById("simBarR").style.width = pctR + "%";
+      document.getElementById("simBarE").style.width = (100 - pctR) + "%";
+
+      document.getElementById("simEqLine").textContent =
+        "FE = (" + simFR + " × " + simDR.toFixed(1) + ") / " + simDE.toFixed(1);
+      document.getElementById("simFETitle").innerHTML =
+        simMode === "auto" ? "Required Effort (F<sub>E</sub>):" : "Exact Balance Effort:";
+      document.getElementById("simLblFE").textContent = reqFE.toFixed(1) + " N";
+
+      const handCm = simDE < simDR ? 2 : 30;
+      const loadCm = +(handCm * (simDR / simDE)).toFixed(1);
+      document.getElementById("simHandMove").textContent = handCm + " cm";
+      document.getElementById("simLoadMove").textContent = loadCm + " cm";
+
+      document.getElementById("simOrderPill").textContent =
+        simType === 1 ? "Type 1: Load — Fulcrum — Effort" :
+        simType === 2 ? "Type 2: Fulcrum — Load — Effort" :
+                        "Type 3: Fulcrum — Effort — Load";
+
+      const vp = document.getElementById("simVerdictPill");
+      const gt = document.getElementById("simGoldenText");
+      if (simDE > simDR + 0.01) {
+        vp.style.background = "#059669";
+        vp.textContent = "Force Helper (" + ma.toFixed(1) + "× MA)";
+        gt.textContent = "Effort arm is " + ma.toFixed(1) + "× longer (dE > dR): you need LESS force (" + reqFE.toFixed(1) + " N), while your hand moves " + handCm + " cm and the load moves " + loadCm + " cm.";
+      } else if (simDE < simDR - 0.01) {
+        vp.style.background = "#2563eb";
+        vp.textContent = "Speed Helper (" + (1 / ma).toFixed(1) + "× Faster)";
+        gt.textContent = "Effort arm is shorter (dE < dR): you need MORE force (" + reqFE.toFixed(1) + " N), but moving your hand " + handCm + " cm moves the load " + loadCm + " cm!";
+      } else {
+        vp.style.background = "#d97706";
+        vp.textContent = "Equal Balance (1.0× MA)";
+        gt.textContent = "Arms are equal (dE = dR): same force on both sides; only direction changes.";
+      }
+
+      if (simMode === "dynamic") {
+        const badge = document.getElementById("simDynBadge");
+        const diff = torqueE - torqueR;
+        const tol = Math.max(2, torqueR * 0.03);
+        if (Math.abs(diff) <= tol) {
+          badge.style.background = "#059669";
+          badge.style.color = "#ffffff";
+          badge.textContent = "✓ PERFECT BALANCE! (Load Torque = Effort Torque)";
+          if (!lastBalanceChime) { playSFX("balance"); lastBalanceChime = true; }
+        } else if (diff > 0) {
+          lastBalanceChime = false;
+          badge.style.background = "#2563eb";
+          badge.style.color = "#ffffff";
+          badge.textContent = "↑ Effort Wins! (+" + Math.abs(diff).toFixed(1) + " " + tUnit + ")";
+        } else {
+          lastBalanceChime = false;
+          badge.style.background = "#e11d48";
+          badge.style.color = "#ffffff";
+          badge.textContent = "↓ Load Too Heavy! (-" + Math.abs(diff).toFixed(1) + " " + tUnit + ")";
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. DIRECT CANVAS DRAGGING (MOUSE + TOUCH)
+    // -------------------------------------------------------------------------
+    function getCanvasPt(e) {
+      const rect = simCanvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: cx - rect.left, y: cy - rect.top };
+    }
+
+    function simHitTest(px, py) {
+      const dLoad = Math.hypot(px - simGeom.loadX, py - (simGeom.fulcrumY - 22));
+      const dEff = Math.hypot(px - simGeom.effortX, py - (simGeom.fulcrumY - 22));
+      if (dLoad < 38) return "load";
+      if (dEff < 38) return "effort";
+      return null;
+    }
+
+    function handleSimDrag(px) {
+      if (!dragTarget || !simGeom.scale) return;
+      const step = simUnit === "cm" ? 0.5 : 0.1;
+      const minV = simUnit === "cm" ? 1.0 : 0.2;
+      const maxV = simUnit === "cm" ? 12.0 : 3.0;
+
+      if (dragTarget === "load") {
+        const raw = simType === 1
+          ? (simGeom.fulcrumX - px) / simGeom.scale
+          : (px - simGeom.fulcrumX) / simGeom.scale;
+        let v = Math.max(minV, Math.min(maxV, Math.round(raw / step) * step));
+        if (simType === 2 && v >= simDE) v = Math.max(minV, +(simDE - step).toFixed(1));
+        if (simType === 3 && v <= simDE) v = Math.min(maxV, +(simDE + step).toFixed(1));
+        simDR = +v.toFixed(1);
+      } else {
+        const raw = (px - simGeom.fulcrumX) / simGeom.scale;
+        let v = Math.max(minV, Math.min(maxV, Math.round(raw / step) * step));
+        if (simType === 2 && v <= simDR) v = Math.min(maxV, +(simDR + step).toFixed(1));
+        if (simType === 3 && v >= simDR) v = Math.max(minV, +(simDR - step).toFixed(1));
+        simDE = +v.toFixed(1);
+      }
+      document.getElementById("simSliderDR").value = simDR;
+      document.getElementById("simSliderDE").value = simDE;
+      updateSimUI();
+    }
+
+    simCanvas.addEventListener("mousedown", (e) => {
+      const p = getCanvasPt(e);
+      dragTarget = simHitTest(p.x, p.y);
+      if (dragTarget) simCanvas.classList.add("is-grabbing");
+    });
+
+    simCanvas.addEventListener("mousemove", (e) => {
+      const p = getCanvasPt(e);
+      if (dragTarget) {
+        handleSimDrag(p.x);
+      } else {
+        hoverTarget = simHitTest(p.x, p.y);
+        simCanvas.classList.toggle("can-grab", !!hoverTarget);
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragTarget = null;
+      simCanvas.classList.remove("is-grabbing");
+    });
+
+    simCanvas.addEventListener("touchstart", (e) => {
+      const p = getCanvasPt(e);
+      dragTarget = simHitTest(p.x, p.y);
+    }, { passive: true });
+
+    simCanvas.addEventListener("touchmove", (e) => {
+      if (!dragTarget) return;
+      e.preventDefault();
+      handleSimDrag(getCanvasPt(e).x);
+    }, { passive: false });
+
+    window.addEventListener("touchend", () => { dragTarget = null; });
+
+    // -------------------------------------------------------------------------
+    // 7. 60 FPS PHYSICS & RENDER LOOP
+    // -------------------------------------------------------------------------
+    function simLoop() {
+      if (currentIdx === 7) {
+        if (simMode === "auto") {
+          if (simAnim) {
+            simPhase += 0.036;
+            simAngleDeg = Math.sin(simPhase) * 14;
+            document.getElementById("simTiltSlider").value = simAngleDeg.toFixed(1);
+          }
+        } else {
+          const tR = simFR * simDR;
+          const tE = simUserFE * simDE;
+          const net = tE - tR;
+          const norm = net / Math.max(tR, 50);
+          const dir = simType === 1 ? 1 : -1;
+          const accel = dir * Math.max(-1.6, Math.min(1.6, norm * 1.4));
+          const nearBal = Math.abs(net) <= Math.max(2, tR * 0.03);
+
+          if (nearBal) {
+            simAngVel += -simAngleDeg * 0.06;
+            simAngVel *= 0.84;
+          } else {
+            simAngVel += accel * 0.45;
+            simAngVel *= 0.90;
+          }
+          simAngleDeg += simAngVel;
+          if (simAngleDeg > 18)  { simAngleDeg = 18;  simAngVel *= -0.25; }
+          if (simAngleDeg < -18) { simAngleDeg = -18; simAngVel *= -0.25; }
+        }
+        drawSimScene();
+      }
+      requestAnimationFrame(simLoop);
+    }
+
+    function drawSimScene() {
+      const w = simCanvas.clientWidth;
+      const h = simCanvas.clientHeight;
+      if (!w || !h) return;
+      sctx.clearRect(0, 0, w, h);
+
+      // Subtle engineering grid
+      sctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+      sctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke(); }
+      for (let y = 0; y < h; y += 32) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke(); }
+
+      const maxSpan = simType === 1 ? (simDR + simDE) : Math.max(simDR, simDE);
+      const scale = Math.min((w - 170) / Math.max(maxSpan, simUnit === "cm" ? 6 : 1.4), simUnit === "cm" ? 56 : 165);
+      const fulcrumY = h * 0.56;
+
+      let fulcrumX, loadOff, effortOff;
+      if (simType === 1) {
+        const totPx = (simDR + simDE) * scale;
+        fulcrumX = (w - totPx) / 2 + simDR * scale;
+        loadOff = -simDR * scale;
+        effortOff = simDE * scale;
+      } else {
+        fulcrumX = 92;
+        loadOff = simDR * scale;
+        effortOff = simDE * scale;
+      }
+
+      const bMin = Math.min(0, loadOff, effortOff) - 28;
+      const bMax = Math.max(0, loadOff, effortOff) + 28;
+      const angleRad = (simAngleDeg * Math.PI) / 180;
+
+      simGeom = {
+        fulcrumX, fulcrumY, scale,
+        loadX: fulcrumX + loadOff * Math.cos(angleRad),
+        effortX: fulcrumX + effortOff * Math.cos(angleRad)
+      };
+
+      // Ground
+      sctx.strokeStyle = "#334155";
+      sctx.lineWidth = 2.5;
+      sctx.beginPath();
+      sctx.moveTo(28, fulcrumY + 40);
+      sctx.lineTo(w - 28, fulcrumY + 40);
+      sctx.stroke();
+
+      // Travel guides
+      if (simLayers.arcs && Math.abs(simAngleDeg) > 0.5) {
+        sctx.save();
+        sctx.setLineDash([4, 4]);
+        sctx.lineWidth = 2;
+        sctx.strokeStyle = "rgba(225, 29, 72, 0.55)";
+        sctx.beginPath();
+        sctx.moveTo(simGeom.loadX, fulcrumY);
+        sctx.lineTo(simGeom.loadX, fulcrumY + loadOff * Math.sin(angleRad));
+        sctx.stroke();
+
+        sctx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+        sctx.beginPath();
+        sctx.moveTo(simGeom.effortX, fulcrumY);
+        sctx.lineTo(simGeom.effortX, fulcrumY + effortOff * Math.sin(angleRad));
+        sctx.stroke();
+        sctx.restore();
+      }
+
+      // Fulcrum Triangle
+      sctx.fillStyle = "#059669";
+      sctx.beginPath();
+      sctx.moveTo(fulcrumX, fulcrumY);
+      sctx.lineTo(fulcrumX - 23, fulcrumY + 40);
+      sctx.lineTo(fulcrumX + 23, fulcrumY + 40);
+      sctx.closePath();
+      sctx.fill();
+
+      // Rotating Beam & Forces
+      sctx.save();
+      sctx.translate(fulcrumX, fulcrumY);
+      sctx.rotate(angleRad);
+
+      // Beam
+      sctx.fillStyle = "#0f172a";
+      drawRoundRect(sctx, bMin, -7.5, bMax - bMin, 15, 7.5);
+      sctx.fill();
+
+      // Ruler Ticks
+      if (simLayers.ruler) {
+        const tStep = simUnit === "cm" ? 1 : 0.2;
+        sctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
+        sctx.lineWidth = 1.5;
+        for (let d = tStep; d * scale < Math.max(Math.abs(bMin), Math.abs(bMax)) - 8; d += tStep) {
+          const px = d * scale;
+          const major = simUnit === "cm" ? (d % 2 === 0) : (Math.round(d * 10) % 10 === 0);
+          const th = major ? 9 : 4.5;
+          if (px < bMax - 6) { sctx.beginPath(); sctx.moveTo(px, -7.5); sctx.lineTo(px, -7.5 + th); sctx.stroke(); }
+          if (-px > bMin + 6) { sctx.beginPath(); sctx.moveTo(-px, -7.5); sctx.lineTo(-px, -7.5 + th); sctx.stroke(); }
+        }
+      }
+
+      // Pivot Pin
+      sctx.fillStyle = "#ffffff";
+      sctx.beginPath();
+      sctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+      sctx.fill();
+
+      // Load Box
+      const bSize = Math.min(56, Math.max(34, 28 + simFR / 22));
+      if (hoverTarget === "load" || dragTarget === "load") {
+        sctx.fillStyle = "rgba(225, 29, 72, 0.16)";
+        drawRoundRect(sctx, loadOff - bSize / 2 - 6, -7.5 - bSize - 6, bSize + 12, bSize + 12, 12);
+        sctx.fill();
+      }
+      sctx.fillStyle = "#e11d48";
+      drawRoundRect(sctx, loadOff - bSize / 2, -7.5 - bSize, bSize, bSize, 8);
+      sctx.fill();
+      sctx.fillStyle = "#ffffff";
+      sctx.font = "800 11.5px 'Segoe UI', Arial, sans-serif";
+      sctx.textAlign = "center";
+      sctx.fillText(simFR + " N", loadOff, -7.5 - bSize / 2 + 4);
+
+      // Load Force Vector
+      if (simLayers.vectors) {
+        const lLen = Math.min(52, Math.max(24, 18 + simFR / 18));
+        sctx.strokeStyle = "#e11d48";
+        sctx.fillStyle = "#e11d48";
+        sctx.lineWidth = 3.5;
+        sctx.lineCap = "round";
+        sctx.beginPath();
+        sctx.moveTo(loadOff, 10);
+        sctx.lineTo(loadOff, 10 + lLen);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(loadOff, 16 + lLen);
+        sctx.lineTo(loadOff - 6, 6 + lLen);
+        sctx.lineTo(loadOff + 6, 6 + lLen);
+        sctx.closePath();
+        sctx.fill();
+      }
+
+      // Effort Arrow & Handle
+      const reqFE = (simFR * simDR) / simDE;
+      const activeFE = simMode === "auto" ? reqFE : simUserFE;
+      const aLen = Math.min(76, Math.max(30, 24 + activeFE / 10));
+
+      if (hoverTarget === "effort" || dragTarget === "effort") {
+        sctx.fillStyle = "rgba(37, 99, 235, 0.2)";
+        sctx.beginPath();
+        sctx.arc(effortOff, 0, 16, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.fillStyle = "#2563eb";
+      sctx.beginPath();
+      sctx.arc(effortOff, 0, 6.5, 0, Math.PI * 2);
+      sctx.fill();
+
+      sctx.strokeStyle = "#2563eb";
+      sctx.fillStyle = "#2563eb";
+      sctx.lineWidth = 5;
+      sctx.lineCap = "round";
+
+      if (simType === 1) {
+        sctx.beginPath();
+        sctx.moveTo(effortOff, -14 - aLen);
+        sctx.lineTo(effortOff, -14);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(effortOff, -6);
+        sctx.lineTo(effortOff - 9, -20);
+        sctx.lineTo(effortOff + 9, -20);
+        sctx.closePath();
+        sctx.fill();
+        sctx.font = "800 12px 'Segoe UI', Arial, sans-serif";
+        sctx.fillText("FE = " + activeFE.toFixed(1) + " N", effortOff, -23 - aLen);
+      } else {
+        sctx.beginPath();
+        sctx.moveTo(effortOff, -11);
+        sctx.lineTo(effortOff, -11 - aLen);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(effortOff, -21 - aLen);
+        sctx.lineTo(effortOff - 9, -7 - aLen);
+        sctx.lineTo(effortOff + 9, -7 - aLen);
+        sctx.closePath();
+        sctx.fill();
+        sctx.font = "800 12px 'Segoe UI', Arial, sans-serif";
+        sctx.fillText("FE = " + activeFE.toFixed(1) + " N", effortOff, -28 - aLen);
+      }
+
+      sctx.restore();
+
+      // Arm Dashed Lines
+      const yA1 = fulcrumY + 60;
+      const yA2 = simType === 1 ? yA1 : fulcrumY + 84;
+
+      sctx.save();
+      sctx.setLineDash([6, 4]);
+      sctx.lineWidth = 2.4;
+      sctx.strokeStyle = "#e11d48";
+      sctx.beginPath(); sctx.moveTo(fulcrumX, yA1); sctx.lineTo(simGeom.loadX, yA1); sctx.stroke();
+      sctx.strokeStyle = "#2563eb";
+      sctx.beginPath(); sctx.moveTo(fulcrumX, yA2); sctx.lineTo(simGeom.effortX, yA2); sctx.stroke();
+      sctx.restore();
+
+      sctx.font = "800 11.5px 'Segoe UI', Arial, sans-serif";
+      sctx.textAlign = "center";
+      sctx.fillStyle = "#be123c";
+      sctx.fillText("Load Arm (dR = " + simDR.toFixed(1) + " " + simUnit + ")", (fulcrumX + simGeom.loadX) / 2, yA1 - 6);
+      sctx.fillStyle = "#1d4ed8";
+      sctx.fillText("Effort Arm (dE = " + simDE.toFixed(1) + " " + simUnit + ")", (fulcrumX + simGeom.effortX) / 2, yA2 + 15);
+      sctx.fillStyle = "#065f46";
+      sctx.fillText("Fulcrum", fulcrumX, fulcrumY + 34);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZE EVERYTHING ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      document.getElementById("cueText").textContent = slideInfo[0].cue;
+      highlightSymbol("FR");
+      updateSlide30Demo();
+      updateSlide31Seesaw();
+      selectGoldenRule(0);
+      updateWheelbarrowBars();
+      updateTweezersBars();
+      resizeSimCanvas();
+      enforceSimRules();
+      updateSimUI();
+      simLoop();
+    };
+  </script>
+</body>
+</html>
